@@ -1,0 +1,105 @@
+================================================================================
+                    HOTEL BOOKING SYSTEM
+================================================================================
+
+GOAL:
+-----
+Create a GraphQL API for a hotel booking system to manage hotels, rooms,
+guests, and reservations.
+
+DATABASE MODELS NEEDED:
+-----------------------
+- Hotel (id, name, address, star_rating, amenities)
+- Room (id, hotel_id, room_number, room_type, price_per_night, max_occupancy, available)
+- Guest (id, first_name, last_name, email, phone, id_proof)
+- Reservation (id, room_id, guest_id, check_in_date, check_out_date, total_price, status)
+- Amenity (id, name, description)
+- HotelAmenity (hotel_id, amenity_id) - junction table
+
+HINTS:
+------
+- Room types: standard, deluxe, suite
+- Reservation status: confirmed, checked_in, checked_out, cancelled
+- Track availability per room
+- Many amenities per hotel
+
+TEST QUERIES:
+-------------
+# Get available rooms
+query {
+  availableRooms(checkIn: "2024-02-01", checkOut: "2024-02-05") {
+    hotel { name }
+    roomNumber
+    roomType
+    pricePerNight
+  }
+}
+
+# Get guest reservations
+query {
+  guest(id: 1) {
+    firstName
+    lastName
+    reservations {
+      hotel { name }
+      room { roomNumber }
+      checkInDate
+      checkOutDate
+      status
+    }
+  }
+}
+
+# Get hotel details
+query {
+  hotel(id: 1) {
+    name
+    starRating
+    amenities { name }
+    rooms {
+      roomNumber
+      roomType
+      pricePerNight
+    }
+  }
+}
+
+TEST MUTATIONS:
+---------------
+# Create reservation
+mutation {
+  createReservation(input: {
+    roomId: 1
+    guestId: 1
+    checkInDate: "2024-02-01"
+    checkOutDate: "2024-02-05"
+  }) {
+    reservation {
+      id
+      totalPrice
+      status
+    }
+  }
+}
+
+# Check in guest
+mutation {
+  checkIn(input: {
+    reservationId: 1
+  }) {
+    reservation {
+      id
+      status
+    }
+  }
+}
+
+EXPECTED TEST CASES:
+--------------------
+1. Available rooms filtered by dates
+2. Hotel shows all amenities
+3. Reservation calculates total price
+4. Cannot book occupied room
+5. Check-in updates status
+6. Guest history accessible
+7. Room capacity enforced
